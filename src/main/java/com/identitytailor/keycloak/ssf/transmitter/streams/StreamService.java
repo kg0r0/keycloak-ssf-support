@@ -50,7 +50,7 @@ public class StreamService {
         streamConfiguration.setIssuer(iss);
 
         // set current client as audience
-        String receiverClientId = session.getContext().getAuthenticationSession().getClient().getClientId();
+        String receiverClientId = session.getContext().getClient().getClientId();
         streamConfiguration.setAudience(Set.of(receiverClientId));
 
         // set events delivered

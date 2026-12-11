@@ -71,29 +71,41 @@ public class SecurityEventTokenDeliveryService {
                     continue;
                 }
 
-                // Deliver the event based on the stream's delivery method
-                var delivery = stream.getDelivery();
-                String deliveryMethod = delivery.getMethod();
-
-                if (DeliveryMethod.PUSH.getSpecUrn().equals(deliveryMethod)) {
-                    // PUSH delivery
-                    try {
-                        String encodedEvent = securityEventTokenEncoder.encode(event);
-                        pushDeliveryService.deliverEvent(stream, encodedEvent);
-                    } catch (Exception e) {
-                        log.error("Error delivering event via PUSH to stream " + stream.getStreamId(), e);
-                    }
-                } else if (DeliveryMethod.POLL.getSpecUrn().equals(deliveryMethod)) {
-                    // POLL delivery
-                    try {
-                        pollDeliveryService.storeEvent(stream.getStreamId(), event);
-                    } catch (Exception e) {
-                        log.error("Error storing event for POLL delivery for stream " + stream.getStreamId(), e);
-                    }
-                }
+                deliverEventToStream(stream, event);
             }
         } catch (Exception e) {
             log.error("Error delivering event", e);
+        }
+    }
+
+    /**
+     * Delivers an event to the given stream only, regardless of the stream's events_requested.
+     * Used e.g. for verification events which must always be delivered to the target stream.
+     *
+     * @param stream The target stream
+     * @param event  The event to deliver
+     */
+    public void deliverEventToStream(StreamConfiguration stream, SecurityEventToken event) {
+
+        // Deliver the event based on the stream's delivery method
+        var delivery = stream.getDelivery();
+        String deliveryMethod = delivery.getMethod();
+
+        if (DeliveryMethod.PUSH.getSpecUrn().equals(deliveryMethod)) {
+            // PUSH delivery
+            try {
+                String encodedEvent = securityEventTokenEncoder.encode(event);
+                pushDeliveryService.deliverEvent(stream, encodedEvent);
+            } catch (Exception e) {
+                log.error("Error delivering event via PUSH to stream " + stream.getStreamId(), e);
+            }
+        } else if (DeliveryMethod.POLL.getSpecUrn().equals(deliveryMethod)) {
+            // POLL delivery
+            try {
+                pollDeliveryService.storeEvent(stream.getStreamId(), event);
+            } catch (Exception e) {
+                log.error("Error storing event for POLL delivery for stream " + stream.getStreamId(), e);
+            }
         }
     }
 
