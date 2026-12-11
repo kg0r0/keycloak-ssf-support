@@ -70,6 +70,8 @@ public class SharedSignalsRealmResourceProvider implements RealmResourceProvider
         if (auth == null) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
+        // expose the authenticated client (e.g. the SSF receiver) to downstream services
+        session.getContext().setClient(auth.getClient());
         return auth;
     }
 

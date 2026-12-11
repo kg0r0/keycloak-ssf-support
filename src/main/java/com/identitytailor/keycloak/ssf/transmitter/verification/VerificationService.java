@@ -42,7 +42,8 @@ public class VerificationService {
         
         // Generate a verification event
         SecurityEventToken verificationEventToken = securityEventTokenMapper.generateVerificationEvent(stream, verificationRequest.getState());
-        securityEventTokenDeliveryService.deliverEvent(verificationEventToken);
+        // Verification events are always delivered to the target stream only, see SSF 1.0 "Verification"
+        securityEventTokenDeliveryService.deliverEventToStream(stream, verificationEventToken);
         
         return true;
     }
